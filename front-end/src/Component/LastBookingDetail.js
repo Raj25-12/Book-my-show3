@@ -1,24 +1,42 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { seats } from '../data';
 import '../CSS/LastBookingDetail.css';
 import BsContext from '../Context/BsContext';
 
 const LastBookingDetail = () => {
-  const { lastBookingDetails, handleGetBooking } = useContext(BsContext);
+  const { lastBookingDetails, handleGetBooking, errorMessage, errorPopup, setErrorPopup, setErrorMessage } = useContext(BsContext);
+  const [loading, setLoading] = useState(true);
+  const [localError, setLocalError] = useState('');
 
   useEffect(() => {
-    // Fetch last booking on mount
+    console.log('LastBookingDetail mounted, data:', lastBookingDetails);
+    setLoading(false);
+  }, [lastBookingDetails]);
+
+  const refreshBooking = () => {
+    console.log('Manual refresh clicked');
+    setLocalError('');
     handleGetBooking();
-    // Intentionally empty deps to avoid repeated fetches on each render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   const seatCount = lastBookingDetails?.seats || {};
 
   return (
     <div className='last_booking_details_container_main'>
       <h2 className='last_booking_detail_header'>Last Booking:</h2>
-      {lastBookingDetails ? (
+      {loading ? (
+        <p>Loading...</p>
+      ) : localError || errorPopup ? (
+        <div>
+          <p className='no_preivious' style={{color: 'red'}}>Error: {localError || errorMessage}</p>
+          <button onClick={refreshBooking} style={{marginTop: '10px', padding: '5px 10px'}}>Refresh</button>
+          {errorPopup && (
+            <button onClick={() => setErrorPopup(false)} style={{marginLeft: '10px', padding: '5px 10px'}}>
+              Close Error
+            </button>
+          )}
+        </div>
+      ) : lastBookingDetails ? (
         <>
           <div className='seats_container'>
             <p className='seats_header'>Seats:</p>
@@ -36,9 +54,13 @@ const LastBookingDetail = () => {
           <p className='movie'>
             Movie: <span>{lastBookingDetails.movie || '-'}</span>
           </p>
+          <button onClick={refreshBooking} style={{marginTop: '10px', padding: '5px 10px'}}>Refresh</button>
         </>
       ) : (
-        <p className='no_preivious'>No previous booking</p>
+        <div>
+          <p className='no_preivious'>No previous booking</p>
+          <button onClick={refreshBooking} style={{marginTop: '10px', padding: '5px 10px'}}>Refresh</button>
+        </div>
       )}
     </div>
   );

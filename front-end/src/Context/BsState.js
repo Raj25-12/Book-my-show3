@@ -49,31 +49,37 @@ const BsState = (props) => {
         }
     };
 
-    const handleGetBooking = async () => {
+const handleGetBooking = async () => {
         try {
+            console.log('Fetching last booking...');
             const response = await fetch('http://localhost:8080/api/booking', { method: 'GET' });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
             const data = await response.json();
+            console.log('Last booking data:', data.data);
             setLastBookingDetails(data.data);
         } catch (err) {
+            console.error('Get booking error:', err.message);
             setLastBookingDetails(null);
+            setErrorMessage(`Failed to fetch last booking: ${err.message}. Ensure backend is running on port 8080.`);
+            setErrorPopup(true);
         }
     }
 
-    useEffect(()=>{
+    useEffect(() => {
+        // Load localStorage
         const movie = window.localStorage.getItem("movie");
         const slot = window.localStorage.getItem("slot");
-        const seats = JSON.parse(window.localStorage.getItem("seats"))
+        const seats = JSON.parse(window.localStorage.getItem("seats") || '{}');
           
-        if(movie){
-            changeMovie(movie)
-        }
-        if(slot){
-            changeTime(slot)
-        }
-        if(seats){
-            changeNoOfSeats(seats)
-        } 
-    },[])
+        if (movie) changeMovie(movie);
+        if (slot) changeTime(slot);
+        if (seats) changeNoOfSeats(seats);
+        
+        // Fetch last booking
+        handleGetBooking();
+    }, []);
 
     return(
         <BsContext.Provider value={{movie,changeMovie,time,changeTime,noOfSeats,changeNoOfSeats,lastBookingDetails,handleGetBooking,handlePostBooking,errorMessage,errorPopup,setErrorMessage,setErrorPopup}}>{props.children}</BsContext.Provider>

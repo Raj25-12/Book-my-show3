@@ -23,7 +23,7 @@
    border-radius: 5px;
 }
 .inactive:hover{
-    background-color: red;
+    background-color: rgba(255, 0, 0, 0.5);;
     opacity: 0.95;
 }
 

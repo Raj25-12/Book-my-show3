@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import SelectMovie from '../Component/SelectMovie'
 import LastBookingDetail from '../Component/LastBookingDetail'
 import TimeSchedule from '../Component/TimeSchedule'
@@ -13,21 +13,39 @@ const Home = () => {
   const {
     movie,
     time,
-    noOfseats,
+    noOfSeats,
     handlePostBooking,
     setErrorPopup,
     setErrorMessage
   }= context
 
-  const handleBookNow = () => {
-    if(!movie){
-      setErrorPopup(true)
-      setErrorMessage("please select a  movie")
-    }    
-    else{
-      handlePostBooking()
+  const [bookingLoading, setBookingLoading] = useState(false);
+
+  const handleBookNow = async () => {
+    if (!movie) {
+      setErrorPopup(true);
+      setErrorMessage("Please select a movie");
+      return;
     }
-  }
+    if (!time) {
+      setErrorPopup(true);
+      setErrorMessage("Please select a time slot");
+      return;
+    }
+    if (Object.values(noOfSeats || {}).every(count => count === 0)) {
+      setErrorPopup(true);
+      setErrorMessage("Please select at least one seat");
+      return;
+    }
+
+    setBookingLoading(true);
+    console.log('Booking with:', { movie, slot: time, seats: noOfSeats });
+    try {
+      await handlePostBooking();
+    } finally {
+      setBookingLoading(false);
+    }
+  };
 
 
   return (
@@ -44,9 +62,14 @@ const Home = () => {
         <div className='time_seats_container'>
              <TimeSchedule/>
              <SelectSeats/>
-              <button className='BN-btn' onClick={()=> {
-                handleBookNow()
-              }}>Book Now</button> 
+              <button 
+                className='BN-btn' 
+                onClick={handleBookNow}
+                disabled={bookingLoading || !movie || !time || Object.values(noOfSeats || {}).every(count => count === 0)}
+                style={{opacity: bookingLoading ? 0.6 : 1, cursor: bookingLoading ? 'not-allowed' : 'pointer'}}
+              >
+                {bookingLoading ? 'Booking...' : 'Book Now'}
+              </button>
         </div>
 
     </div>
