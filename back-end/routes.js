@@ -1,12 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const Ticket = require("./schema"); // Import the Ticket schema
-const cors = require("cors");
-const app = express();
-
-// Middleware setup
-router.use(express.json()); // Parse incoming JSON data
-router.use(cors()); // Enable Cross-Origin Resource Sharing (CORS)
 
 // Endpoint for creating a new booking and adding it to the database.
 router.post("/booking", async (req, res) => {
@@ -17,15 +11,15 @@ router.post("/booking", async (req, res) => {
     const myData = new Ticket({ movie, slot, seats });
 
     // Save the Ticket instance to the database
-    const saved = await myData.save();
+    await myData.save();
 
     // Respond with success message and the saved data
     res.status(200).json({ data: myData, message: "Booking successful!" });
   } catch (error) {
-    // Handle errors and respond with an error message
+    console.error("POST /booking error:", error.message);
     res.status(500).json({
       data: null,
-      message: "Something went wrong! Please try again.",
+      message: error.message || "Something went wrong! Please try again.",
     });
   }
 });
@@ -44,10 +38,10 @@ router.get("/booking", async (req, res) => {
       res.status(200).json({ data: myData[0] });
     }
   } catch (error) {
-    // Handle errors and respond with an error message
+    console.error("GET /booking error:", error.message);
     res.status(500).json({
       data: null,
-      message: "Something went wrong! Please try again.",
+      message: error.message || "Something went wrong! Please try again.",
     });
   }
 });

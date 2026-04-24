@@ -44,3 +44,9 @@
     font-size: 16px;
  }
 
+.refresh-btn{
+    margin-top: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+

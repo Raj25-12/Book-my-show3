@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import BsContext from "./BsContext";
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+
 const BsState = (props) => {
 
     const[errorPopup,setErrorPopup] = useState(false) 
@@ -21,10 +23,13 @@ const BsState = (props) => {
     })
 
     const [lastBookingDetails,setLastBookingDetails] = useState(null)
+    const [lastBookingError,setLastBookingError] = useState('')
 
     const handlePostBooking = async () => {
+        setErrorPopup(false);
+        setErrorMessage("");
         try {
-            const response = await fetch('http://localhost:8080/api/booking', {
+            const response = await fetch(`${API_URL}/api/booking`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -34,36 +39,36 @@ const BsState = (props) => {
 
             const data = await response.json();
 
-            setErrorPopup(true);
-            setErrorMessage(data.message);
-
-            if (response.ok) {
-                changeTime('');
-                changeMovie('');
-                setLastBookingDetails(data.data);
-                window.localStorage.clear();
+            if (!response.ok) {
+                setErrorPopup(true);
+                setErrorMessage(data.message || "Booking failed");
+                return;
             }
+
+            changeTime('');
+            changeMovie('');
+            setLastBookingDetails(data.data);
+            setLastBookingError('');
+            window.localStorage.clear();
         } catch (err) {
             setErrorPopup(true);
-            setErrorMessage('Unable to reach server. Please ensure backend is running on port 8080.');
+            setErrorMessage('Unable to reach server. Please ensure backend is running.');
         }
     };
 
 const handleGetBooking = async () => {
+        setLastBookingError('');
         try {
-            console.log('Fetching last booking...');
-            const response = await fetch('http://localhost:8080/api/booking', { method: 'GET' });
+            const response = await fetch(`${API_URL}/api/booking`, { method: 'GET' });
             if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                const data = await response.json();
+                throw new Error(data.message || `HTTP ${response.status}`);
             }
             const data = await response.json();
-            console.log('Last booking data:', data.data);
             setLastBookingDetails(data.data);
         } catch (err) {
-            console.error('Get booking error:', err.message);
             setLastBookingDetails(null);
-            setErrorMessage(`Failed to fetch last booking: ${err.message}. Ensure backend is running on port 8080.`);
-            setErrorPopup(true);
+            setLastBookingError(err.message || 'Failed to fetch last booking. Ensure backend is running.');
         }
     }
 
@@ -82,8 +87,9 @@ const handleGetBooking = async () => {
     }, []);
 
     return(
-        <BsContext.Provider value={{movie,changeMovie,time,changeTime,noOfSeats,changeNoOfSeats,lastBookingDetails,handleGetBooking,handlePostBooking,errorMessage,errorPopup,setErrorMessage,setErrorPopup}}>{props.children}</BsContext.Provider>
+        <BsContext.Provider value={{movie,changeMovie,time,changeTime,noOfSeats,changeNoOfSeats,lastBookingDetails,lastBookingError,handleGetBooking,handlePostBooking,errorMessage,errorPopup,setErrorMessage,setErrorPopup}}>{props.children}</BsContext.Provider>
     )
 }
 
 export default BsState;
+
