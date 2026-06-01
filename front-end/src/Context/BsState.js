@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import BsContext from "./BsContext";
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_URL = process.env.REACT_APP_API_URL || '';
 
 const BsState = (props) => {
 
@@ -47,6 +47,14 @@ const BsState = (props) => {
 
             changeTime('');
             changeMovie('');
+            changeNoOfSeats({
+                A1: 0,
+                A2: 0,
+                A3: 0,
+                A4: 0,
+                D1: 0,
+                D2: 0,
+            });
             setLastBookingDetails(data.data);
             setLastBookingError('');
             window.localStorage.clear();

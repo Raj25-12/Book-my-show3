@@ -1,7 +1,7 @@
 import React from 'react'
 import '../CSS/SeatInputs.css'
 
-const SeatInputs = ({key,text,noOfSeats,changeNoOfSeats}) => {
+const SeatInputs = ({text,noOfSeats,changeNoOfSeats}) => {
 
   const change_seats =(e) =>{
      changeNoOfSeats({...noOfSeats,[e.target.name]:Number(e.target.value)})
